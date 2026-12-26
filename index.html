@@ -138,6 +138,7 @@ header button{white-space:nowrap}
       <li><b>Roba (si vols).</b> Si un rival creu que t'has equivocat, gasta 1 fitxa i marca un altre lloc.</li>
       <li><b>Revela.</b> Si l'has encertat, et quedes la carta. Si no, se l'endú el rival que l'hagi col·locat bé, o es descarta.</li>
     </ol>
+    <p><b>Mai</b> sonen dues cançons seguides del mateix artista.</p>
     <p><b>Guanya</b> qui arriba primer a l'objectiu de cartes (10, si no el canvieu).</p>
     <h3>Fitxes</h3>
     <ul>
@@ -236,9 +237,15 @@ function play(){
 }
 
 /* ---------- Regles ---------- */
+const artists = id => C[id][0].split(/ i |, | & /);
+let lastArtists = [];
 function draw(){
   stopTimers(); if (ytReady) yt.stopVideo();
-  S.current = S.deck.length ? S.deck.pop() : null; cued = null;
+  /* Norma: mai dues cançons seguides del mateix artista (les col·laboracions també compten) */
+  if (S.current != null) lastArtists = artists(S.current);
+  let k = S.deck.length - 1;
+  while (k >= 0 && artists(S.deck[k]).some(a => lastArtists.includes(a))) k--;
+  S.current = k >= 0 ? S.deck.splice(k,1)[0] : null; cued = null;
   if (S.current == null) { S.phase = 'end'; S.result = "S'han acabat les cançons."; }
 }
 function start(){
