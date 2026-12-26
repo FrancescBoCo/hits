@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
-<title>HitsCat · Hits de Catalunya</title>
-<meta name="description" content="HitsCat, el joc dels hits de Catalunya: escolteu la cançó i col·loqueu-la a la vostra línia del temps.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23fcdd09'/%3E%3Cpath d='M3.5 0h2.7v24H3.5zm4.8 0H11v24H8.3zm4.7 0h2.7v24H13zm4.8 0h2.7v24h-2.7z' fill='%23da121a'/%3E%3C/svg%3E">
+<title>HitsCat</title>
+<meta name="description" content="HitsCat: escolteu la cançó i col·loqueu-la a la vostra línia del temps.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23fcdd09'/%3E%3Cg fill='%23da121a'%3E%3Crect x='3.4' y='8' width='2.8' height='8' rx='1.4'/%3E%3Crect x='8.2' y='3' width='2.8' height='18' rx='1.4'/%3E%3Crect x='13' y='5.5' width='2.8' height='13' rx='1.4'/%3E%3Crect x='17.8' y='2' width='2.8' height='20' rx='1.4'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Disseny: Radix Themes (accent indigo, grisos slate, radi medium, mode clar) */
 :root{
@@ -86,8 +86,7 @@ label.field{display:flex;flex-direction:column;gap:var(--space-1);font-size:var(
 dialog{border:0;border-radius:var(--radius-5);box-shadow:var(--shadow-2);padding:var(--space-5);max-width:600px;width:calc(100% - 32px)}
 dialog::backdrop{background:rgba(28,32,36,.5)}
 dialog li{margin-bottom:var(--space-2)}
-.brand{display:flex;flex-direction:column;line-height:1.1}
-.brand small{font-size:var(--font-size-1);font-weight:600;color:var(--gray-11)}
+.mark b{color:#da121a}
 .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3)}
 .actions button{min-height:64px;font-size:var(--font-size-5);font-weight:700}
 .go{background:var(--green-11);color:#fff}
@@ -108,7 +107,7 @@ header button{white-space:nowrap}
 </head>
 <body>
 <header><div class="wrap">
-  <span class="mark"><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#fcdd09"/><path d="M3.5 0h2.7v24H3.5zm4.8 0H11v24H8.3zm4.7 0h2.7v24H13zm4.8 0h2.7v24h-2.7z" fill="#da121a"/></svg><span class="brand">HitsCat<small>Hits de Catalunya</small></span></span>
+  <span class="mark"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fcdd09"/><g fill="#da121a"><rect x="3.4" y="8" width="2.8" height="8" rx="1.4"/><rect x="8.2" y="3" width="2.8" height="18" rx="1.4"/><rect x="13" y="5.5" width="2.8" height="13" rx="1.4"/><rect x="17.8" y="2" width="2.8" height="20" rx="1.4"/></g></svg><span>Hits<b>Cat</b></span></span>
   <div class="row"><button class="ghost" data-a="rules">Com es juga</button><button class="ghost" data-a="quit" id="quit" hidden>Nova partida</button></div>
 </div></header>
 
@@ -298,7 +297,7 @@ function setupView(){
   const opt = (v,cur,t) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${t}</option>`;
   const saved = load();
   return `
-  <div><h1>Els hits de Catalunya</h1><p class="muted">Quan va sonar? ${C.length} cançons, dels anys 50 fins avui.</p></div>
+  <div><h1>Quan va sonar?</h1><p class="muted">${C.length} cançons, dels anys 50 fins avui.</p></div>
   ${saved ? '<div class="callout row between"><span>Teniu una partida a mitges.</span><button class="soft" data-a="resume">Continua-la</button></div>' : ''}
   <section class="card stack">
     <h2>Jugadors</h2>

@@ -1,5 +1,5 @@
 # HitsCat
-Joc musical de línia del temps amb 347 hits de Catalunya. Web estàtica (GitHub Pages).
+Joc musical de línia del temps amb 347 cançons. Web estàtica (GitHub Pages).
 
 - `index.html`: el joc.
 - `cancons.js`: les cançons (artista, títol, any, vídeo). Corregiu-hi els anys o enllaços que fallin.
