@@ -105,7 +105,6 @@ window.CANCONS = [
 ["Marina Rossell", "La Santa Espina", 1980, "OJLFbxsRrgg"],
 ["Julio Bustamante", "Cambrers", 1981, "uzN-ynHDbng"],
 ["Joan Manuel Serrat", "Plany al mar", 1984, "cGgutu-J8es"],
-["Joan Manuel Serrat", "Seria fantàstic", 1984, "IoMQ5KhJzM4"],
 ["Joan Manuel Serrat", "Fa vint anys que tinc vint anys", 1984, "Zltwi6PyL6E"],
 ["Lluís Llach", "Amor particular", 1984, "bS3MBJnxj_Y"],
 ["Maria del Mar Bonet", "Merhaba", 1984, "e196BfWruBw"],
@@ -167,7 +166,6 @@ window.CANCONS = [
 ["Obrint Pas", "No tingues por", 2000, "mX4_hgP5gB4"],
 ["Obrint Pas", "No hem oblidat", 2000, "FdctztiM6Uc"],
 ["Antònia Font", "A Rússia", 2001, "xB3g1iR6p-Y"],
-["Cheb Balowski", "Plou plom", 2001, "X1yPaOs8vsk"],
 ["Els Pets", "El que val la pena de veritat", 2001, "n6NhntABpLA"],
 ["Sopa de Cabra", "Seguirem somiant", 2001, "g0MtSBMpdBw"],
 ["Sopa de Cabra", "Els teus somnis", 2001, "A8KbdBPCQoI"],
@@ -309,7 +307,6 @@ window.CANCONS = [
 ["Manel", "Formigues", 2019, "Uf4cZ9Wz-A8"],
 ["Miki Núñez", "Celebrem", 2019, "Qsc_P8EwjZE"],
 ["Miki Núñez", "Escriurem", 2019, "PoGFiOjfQvY"],
-["Miki Núñez", "La venda", 2019, "eWEFU2c3tBI"],
 ["Oques Grasses", "Sta guai", 2019, "QgrSqrGTcKw"],
 ["Oques Grasses", "In the night", 2019, "mj1ycQOY77o"],
 ["Oques Grasses", "Inevitable", 2019, "NzsKRp7ubao"],
@@ -349,5 +346,5 @@ window.CANCONS = [
 ["The Tyets", "La platja", 2023, "OFibjRBDiXA"],
 ["Oques Grasses", "Molta tralla", 2024, "ljMiXbl5Mrk"],
 ["La Fúmiga", "Gràcies per tant", 2025, "t7ycNbPbE8A"],
-["The Tyets", "Un petonet", 2025, "zfauEk_EPfU"],
+["The Tyets", "Un petonet", 2025, "zfauEk_EPfU"]
 ];
