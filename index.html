@@ -135,7 +135,6 @@ header button{white-space:nowrap}
   <section class="card stack" id="music" hidden>
     <div class="player-box" id="box"><div id="yt"></div><div class="cover" id="cover"><div class="waves" id="waves" aria-hidden="true"></div><div class="ctrl"><button class="bigplay" data-a="play" id="bigPlay" aria-label="Escolta la cançó"></button><button class="again" data-a="restart" aria-label="Torna a començar la cançó" title="Des del principi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 3.5v5h5"/></svg></button></div></div></div>
     <div class="row" id="videoCtrl" style="justify-content:center" hidden><button class="solid" data-a="play" id="play">Escolta la cançó</button><button class="outline" data-a="restart" id="restart">Des del principi</button></div>
-    <div class="stack" id="micBox" style="gap:var(--space-1);text-align:center"><div><button class="ghost" data-a="mic" id="mic" aria-pressed="false">Ones amb el micròfon</button></div><p class="muted" id="micHelp" hidden>Les ones segueixen el que sent el micròfon. No es grava ni s'envia res.</p></div>
   </section>
   <div id="view" class="stack" aria-live="polite"></div>
 </div></main>
@@ -204,55 +203,6 @@ const BARS = 49, waves = $('waves');
 waves.innerHTML = '<i></i>'.repeat(BARS);
 const bars = [...waves.children], level = new Float32Array(BARS).fill(.12);
 let beat = 0, lastFrame = 0;
-/* Opcional: les ones segueixen el so real a través del micròfon. L'àudio només s'analitza aquí; no es grava ni s'envia. */
-const BANDS = (BARS + 1) / 2;
-let mic = null;
-const micLabel = () => { $('mic').textContent = mic ? 'Treu el micròfon' : 'Ones amb el micròfon'; $('mic').setAttribute('aria-pressed', !!mic); $('micHelp').hidden = !mic; if (mic) micStatus(); };
-const micStatus = () => { const t = mic.silent > 1.5 ? "Al micròfon no li arriba so: les ones fan el ritme simulat." : "Les ones segueixen el que sent el micròfon. No es grava ni s'envia res."; if ($('micHelp').textContent !== t) $('micHelp').textContent = t; };
-const audioSession = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch(e){} };
-function micOff(){
-  if (!mic) return;
-  mic.stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); mic.ctx.close(); mic = null; audioSession('auto'); micLabel();
-}
-async function micToggle(){
-  if (mic) { micOff(); return; }
-  $('mic').disabled = true;
-  let stream, ctx;
-  try {
-    audioSession('play-and-record');
-    stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
-    /* A l'iPhone, l'AudioContext s'ha de crear amb el micròfon ja obert: si no, rep silenci. No s'espera resume() perquè pot no acabar mai */
-    ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume().catch(() => {});
-    const an = ctx.createAnalyser(); an.fftSize = 2048; an.minDecibels = -95; an.maxDecibels = -15; an.smoothingTimeConstant = .4;
-    const source = ctx.createMediaStreamSource(stream); source.connect(an);
-    /* Bandes de 50 a 8.000 Hz: els greus al centre i els aguts a les puntes */
-    const hz = ctx.sampleRate / an.fftSize, edge = k => 50 * 160 ** (k / BANDS) / hz;
-    mic = {ctx, stream, an, source, silent:0, retry:0, data:new Uint8Array(an.frequencyBinCount), low:new Float32Array(BANDS).fill(1), high:new Float32Array(BANDS), out:new Float32Array(BANDS),
-      range:Array.from({length:BANDS}, (_,k) => [Math.floor(edge(k)), Math.max(Math.ceil(edge(k + 1)), Math.floor(edge(k)) + 1)])};
-    stream.getAudioTracks()[0].onended = micOff;
-    if (!S || S.phase === 'end') micOff();
-    notice('');
-  } catch (e) {
-    if (stream) stream.getTracks().forEach(t => t.stop());
-    if (ctx) ctx.close();
-    audioSession('auto');
-    notice(e.name === 'NotAllowedError' ? "No hi ha permís per fer servir el micròfon. Les ones continuen amb el ritme simulat." : "No s'ha pogut engegar el micròfon. Les ones continuen amb el ritme simulat.");
-  }
-  $('mic').disabled = false; micLabel();
-}
-/* Cada banda s'ajusta sola al volum que li arriba */
-function listen(dt){
-  mic.an.getByteFrequencyData(mic.data);
-  /* Sense cap senyal (micròfon interromput o silenciat): es reprèn l'àudio i, mentrestant, ritme simulat */
-  mic.silent = mic.data.some(v => v) ? 0 : mic.silent + dt;
-  if (mic.ctx.state !== 'running' && (mic.retry += dt) > 1) { mic.retry = 0; mic.ctx.resume().catch(() => {}); }
-  micStatus();
-  mic.range.forEach(([a,b],k) => {
-    let v = 0; for (let j = a; j < b; j++) v += mic.data[j]; v /= (b - a) * 255;
-    mic.low[k] = Math.min(v, mic.low[k] + dt * .05); mic.high[k] = Math.max(v, mic.high[k] - dt * .05);
-    mic.out[k] = (Math.max(v - mic.low[k], 0) / Math.max(mic.high[k] - mic.low[k], .15)) ** 1.4;
-  });
-}
 const hit = (phase, k) => Math.exp(-(phase - Math.floor(phase)) * k);
 function drawWaves(now){
   requestAnimationFrame(drawWaves);
@@ -260,12 +210,11 @@ function drawWaves(now){
   if (!S || !waves.offsetParent) return;
   const on = $('box').classList.contains('playing') && !countTimer;
   if (on) beat += dt * (92 + S.current * 37 % 40) / 60;
-  if (on && mic) listen(dt);
   const kick = hit(beat / 2, 7), snare = hit((beat + 1) / 2, 7), hat = hit(beat * 2, 3), step = Math.floor(beat * 2);
   for (let i = 0; i < BARS; i++) {
     const x = Math.abs(i - (BARS - 1) / 2) / ((BARS - 1) / 2);
     const vary = Math.abs(Math.sin(i * 12.9898 + step * 4.1) * 43758.5453 % 1);
-    const goal = on && mic && mic.silent <= 1.5 ? .06 + .94 * mic.out[Math.abs(i - BANDS + 1)] : on
+    const goal = on
       ? .08 + (.5 + .5 * vary) * (1.3 * kick * Math.exp(-x * x * 5) + 1.15 * snare * Math.exp(-18 * (x - .55) ** 2) + .28 * hat * (.3 + .7 * x) + .12)
       : .1 + .06 * Math.sin((calm ? 0 : now / 700) + i * .45);
     level[i] += (Math.min(goal, 1) - level[i]) * (1 - Math.exp(-dt * (goal > level[i] ? 35 : 10)));
@@ -395,9 +344,7 @@ function render(){
   save();
   $('quit').hidden = !S;
   $('music').hidden = !S || S.phase === 'end';
-  if ($('music').hidden) micOff();
   $('videoCtrl').hidden = !S || S.phase !== 'reveal';
-  $('micBox').hidden = !navigator.mediaDevices || (S && S.phase === 'reveal');
   $('top').innerHTML = S ? scoreboard() : '';
   if (!S) { $('view').innerHTML = setupView(); return; }
   $('cover').style.display = S.phase === 'reveal' ? 'none' : 'flex';
@@ -521,7 +468,7 @@ const actions = {
   add:() => { setup.players.push({n:'',l:'original'}); render(); },
   del:v => { setup.players.splice(+v,1); render(); },
   dec:v => { const d = +v, i = setup.decades.indexOf(d); i < 0 ? setup.decades.push(d) : setup.decades.splice(i,1); render(); },
-  start, play, mic:micToggle,
+  start, play,
   restart:() => { if (ytReady) { stopTimers(); yt.unMute(); yt.seekTo(startAt(), true); yt.playVideo(); armClip(startAt()); } },
   skip:() => { me().tokens--; notice(''); draw(); render(); },
   buy:v => {
