@@ -68,13 +68,12 @@ label.field{display:flex;flex-direction:column;gap:var(--space-1);font-size:var(
 .pl.active{border-color:var(--accent-9);box-shadow:0 0 0 1px var(--accent-9)}
 .player-box{position:relative;width:100%;max-width:420px;aspect-ratio:16/9;margin:0 auto;border-radius:var(--radius-5);overflow:hidden;background:var(--accent-12)}
 .player-box iframe{width:100%;height:100%;border:0}
-.cover{position:absolute;inset:0;background:var(--accent-12);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-2);z-index:2;text-align:center;padding:var(--space-4)}
+.cover{position:absolute;inset:0;background:#fcdd09;color:var(--gray-12);font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-2);z-index:2;text-align:center;padding:var(--space-4)}
 .cover .big{font-size:var(--font-size-9);font-weight:700;line-height:1}
-.eq{display:flex;gap:6px;align-items:flex-end;height:40px}
-.eq i{width:8px;height:8px;background:var(--accent-6);border-radius:var(--radius-2)}
-.playing .eq i{animation:eq .8s ease-in-out infinite alternate}
-.eq i:nth-child(2){animation-delay:.2s!important}.eq i:nth-child(3){animation-delay:.45s!important}.eq i:nth-child(4){animation-delay:.1s!important}
-@keyframes eq{to{height:40px}}
+.waves{display:flex;align-items:center;justify-content:space-between;width:100%;flex:1;min-height:0;transform:scaleY(.4);transition:transform .5s ease}
+.playing .waves{transform:none}
+.waves i{width:2.4%;height:var(--h);background:#da121a;border-radius:99px;animation:wave var(--t) ease-in-out var(--d) infinite alternate}
+@keyframes wave{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 .timeline{display:flex;gap:var(--space-2);align-items:stretch;overflow-x:auto;padding:var(--space-2) 2px var(--space-3)}
 .tc{flex:0 0 132px;border-radius:var(--radius-4);background:var(--accent-3);border:1px solid var(--accent-6);padding:var(--space-3) var(--space-2);text-align:center;font-size:var(--font-size-1);line-height:1.35}
 .tc b{display:block;font-size:var(--font-size-6);color:var(--accent-12)}
@@ -120,7 +119,7 @@ header button{white-space:nowrap}
   <div id="top"></div>
   <!-- El reproductor es queda fora de la zona que es redibuixa perquè la música no s'aturi -->
   <section class="card stack" id="music" hidden>
-    <div class="player-box" id="box"><div id="yt"></div><div class="cover" id="cover"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p id="coverText">Cançó amagada</p></div></div>
+    <div class="player-box" id="box"><div id="yt"></div><div class="cover" id="cover"><div class="waves" id="waves" aria-hidden="true"></div><p id="coverText">Cançó amagada</p></div></div>
     <div class="row" style="justify-content:center"><button class="solid" data-a="play" id="play">Escolta la cançó</button><button class="outline" data-a="restart" id="restart">Des del principi</button></div>
   </section>
   <div id="view" class="stack" aria-live="polite"></div>
@@ -181,6 +180,12 @@ const insert = (line, id) => { line.push(id); line.sort((a,b) => C[a][2]-C[b][2]
 const notice = (text, kind='warn') => { $('notice').innerHTML = text ? `<div class="callout ${kind}" role="status">${esc(text)}</div>` : ''; };
 const coop = () => S.mode === 'coop';
 const me = () => S.players[S.turn];
+
+/* Ones de so de la cançó amagada: línies més altes al centre, cadascuna al seu ritme */
+$('waves').innerHTML = Array.from({length:21}, (_,i) => {
+  const h = 35 + 65 * Math.sin(Math.PI * (i + .5) / 21) * (i % 2 ? .75 : 1);
+  return `<i style="--h:${h.toFixed()}%;--t:${(.5 + i * 7 % 5 * .11).toFixed(2)}s;--d:-${(i * 13 % 10 * .17).toFixed(2)}s"></i>`;
+}).join('');
 
 /* ---------- Reproductor ---------- */
 let yt = null, ytReady = false, cued = null, clipTimer = null, countTimer = null;
