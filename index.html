@@ -96,6 +96,15 @@ label.field{display:flex;flex-direction:column;gap:var(--space-1);font-size:var(
 .slot.taken:disabled{opacity:1;cursor:default}
 .answer{text-align:center}
 .answer .year{font-size:var(--font-size-9);font-weight:700;line-height:1.1;color:var(--accent-11)}
+.result{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4)}
+.result .year{font-size:44px;font-weight:700;line-height:1;color:var(--accent-11);font-variant-numeric:tabular-nums}
+.result h2{font-size:var(--font-size-5);overflow-wrap:anywhere}
+.tag{display:inline-block;margin-top:var(--space-2);padding:2px var(--space-3);border-radius:99px;font-size:var(--font-size-2);font-weight:700;color:#fff}
+.tag.ok{background:var(--green-11)}
+.tag.ko{background:var(--red-11)}
+.prize{display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--font-size-2)}
+#videoCtrl .again{border:1px solid var(--gray-6)}
+#answer,#top{scroll-margin-top:var(--space-3)}
 .callout{border-radius:var(--radius-4);padding:var(--space-3) var(--space-4);border:1px solid var(--accent-6);background:var(--accent-3);color:var(--accent-12)}
 .callout.ok{background:var(--green-3);border-color:var(--green-6);color:var(--green-11)}
 .callout.ko{background:var(--red-3);border-color:var(--red-6);color:var(--red-11)}
@@ -131,10 +140,11 @@ header button{white-space:nowrap}
 <main><div class="wrap stack">
   <div id="notice"></div>
   <div id="top"></div>
+  <div id="answer" aria-live="polite" hidden></div>
   <!-- El reproductor es queda fora de la zona que es redibuixa perquè la música no s'aturi -->
   <section class="card stack" id="music" hidden>
-    <div class="player-box" id="box"><div id="yt"></div><div class="cover" id="cover"><div class="waves" id="waves" aria-hidden="true"></div><div class="ctrl"><button class="bigplay" data-a="play" id="bigPlay" aria-label="Escolta la cançó"></button><button class="again" data-a="restart" aria-label="Torna a començar la cançó" title="Des del principi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 3.5v5h5"/></svg></button></div></div></div>
-    <div class="row" id="videoCtrl" style="justify-content:center" hidden><button class="solid" data-a="play" id="play">Escolta la cançó</button><button class="outline" data-a="restart" id="restart">Des del principi</button></div>
+    <div class="player-box" id="box"><div id="yt"></div><div class="cover" id="cover"><div class="waves" id="waves" aria-hidden="true"></div><div class="ctrl" id="ctrl"><button class="bigplay" data-a="play" id="bigPlay" aria-label="Escolta la cançó"></button><button class="again" data-a="restart" aria-label="Torna a començar la cançó" title="Des del principi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 3.5v5h5"/></svg></button></div></div></div>
+    <div id="videoCtrl" hidden></div>
   </section>
   <div id="view" class="stack" aria-live="polite"></div>
 </div></main>
@@ -242,8 +252,8 @@ function cue(){
   playLabel(false);
 }
 function stopTimers(){ if (countTimer && ytReady) yt.unMute(); clearTimeout(clipTimer); clearInterval(countTimer); countTimer = null; bigPlay(); }
-function playLabel(on){ $('play').textContent = on ? 'Pausa' : 'Escolta la cançó'; $('box').classList.toggle('playing', on); if (!countTimer) bigPlay(); }
-/* Botó gran sobre les ones: play, pausa o el número del compte enrere */
+function playLabel(on){ $('box').classList.toggle('playing', on); if (!countTimer) bigPlay(); }
+/* Botó gran, sobre les ones o sota el vídeo: play, pausa o el número del compte enrere */
 function bigPlay(n){
   const on = $('box').classList.contains('playing'), b = $('bigPlay');
   b.setAttribute('aria-label', n ? `Comença d'aquí a ${n}` : on ? 'Pausa' : 'Escolta la cançó');
@@ -344,7 +354,11 @@ function render(){
   save();
   $('quit').hidden = !S;
   $('music').hidden = !S || S.phase === 'end';
-  $('videoCtrl').hidden = !S || S.phase !== 'reveal';
+  const shown = !!S && S.phase === 'reveal';
+  /* Els mateixos botons vermells: sobre les ones mentre s'endevina, sota el vídeo quan es revela */
+  $('videoCtrl').hidden = $('answer').hidden = !shown;
+  $(shown ? 'videoCtrl' : 'cover').append($('ctrl'));
+  $('answer').innerHTML = shown ? answerView() : '';
   $('top').innerHTML = S ? scoreboard() : '';
   if (!S) { $('view').innerHTML = setupView(); return; }
   $('cover').style.display = S.phase === 'reveal' ? 'none' : 'flex';
@@ -428,28 +442,30 @@ function turnView(){
   return `<div><h2>${title}</h2><p class="muted">${sub}</p></div>
     ${timeline(p.line, slots)}${bottom}`;
 }
+const youHave = i => coop() ? 'Equip, heu' : `${esc(S.players[i].name)}, has`;
+function answerView(){
+  const [artist, song, year] = C[S.current], ok = outcome().placed;
+  return `<div class="card result"><div class="year">${year}</div><div><h2>${esc(song)}</h2><p>${esc(artist)}</p><span class="tag ${ok ? 'ok' : 'ko'}">${youHave(S.turn)} ${ok ? 'encertat!' : "fallat l'any"}</span></div></div>`;
+}
 function ask(i){
-  const p = S.players[i], what = p.level === 'expert' ? "l'artista, el títol i l'any exacte" : "l'artista i el títol";
-  return `<div class="row between"><span>${esc(p.name)} ha encertat ${what}?</span><span class="row">
+  const p = S.players[i], what = p.level === 'expert' ? "el nom, l'artista i l'any exacte" : "el nom i l'artista";
+  return `<div class="row between"><span><b>${youHave(i)} encertat ${what}?</b>${p.level === 'original' ? `<br><span class="muted prize">Si és que sí, +1 ${coins(1)}</span>` : ''}</span><span class="row">
     <button class="${S.named[i] === true ? 'solid' : 'outline'}" data-a="named" data-v="${i}" data-x="1" aria-pressed="${S.named[i] === true}">Sí</button>
     <button class="${S.named[i] === false ? 'solid' : 'outline'}" data-a="named" data-v="${i}" data-x="0" aria-pressed="${S.named[i] === false}">No</button></span></div>`;
 }
 function revealView(){
-  const [artist, song, year] = C[S.current], p = me(), o = outcome(), y = year;
-  const who = [];
+  const p = me(), o = outcome(), y = C[S.current][2], who = [];
   if ((p.level === 'original' && p.tokens < 5) || (p.level !== 'original' && o.placed)) who.push(S.turn);
   if (!o.placed) S.steals.forEach(s => { if (S.players[s.p].level !== 'original' && fits(p.line, s.slot, y)) who.push(s.p); });
-  const waiting = who.some(i => S.named[i] === undefined);
-  let msg, kind;
-  if (o.keeps) { msg = `${p.name} es queda la carta.`; kind = 'ok'; }
-  else if (o.placed) { msg = waiting ? 'El lloc és correcte. Falta confirmar la resposta.' : 'El lloc era correcte, però sense la resposta completa la carta es descarta.'; kind = waiting ? '' : 'ko'; }
-  else if (o.thief != null) { msg = `${p.name} ha fallat: ${S.players[o.thief].name} roba la carta.`; kind = 'ko'; }
-  else { msg = `${p.name} ha fallat: ${waiting ? 'falta confirmar si algú roba la carta.' : 'la carta es descarta.'}`; kind = 'ko'; }
-  return `<div class="card answer stack"><div><div class="year">${year}</div><h2>${esc(song)}</h2><p>${esc(artist)}</p></div></div>
-    <div class="callout ${kind}">${esc(msg)}</div>
-    ${who.length ? `<div class="card stack">${who.map(ask).join('')}</div>` : ''}
-    <div class="row between"><button class="solid" data-a="continue" ${waiting ? 'disabled' : ''}>Torn següent</button>
-      <button class="ghost" data-a="void">L'any o el vídeo està malament: anul·la la carta</button></div>`;
+  const pending = i => S.named[i] === undefined, waiting = who.some(pending);
+  const msg = o.keeps ? (coop() ? 'Us quedeu la carta.' : `${p.name} es queda la carta.`)
+    : o.placed ? (waiting ? 'Falta confirmar la resposta per quedar-se la carta.' : 'Sense la resposta completa, la carta es descarta.')
+    : o.thief != null ? `${S.players[o.thief].name} roba la carta!`
+    : who.some(i => i !== S.turn && pending(i)) ? 'Falta confirmar si algú roba la carta.' : 'La carta es descarta.';
+  return `${who.length ? `<div class="card stack">${who.map(ask).join('')}</div>` : ''}
+    <p class="muted" id="fate" style="text-align:center">${esc(msg)}</p>
+    <div class="actions"><button class="go" data-a="continue" ${waiting ? 'disabled' : ''}>Torn següent</button></div>
+    <div style="text-align:center"><button class="ghost" data-a="void">L'any o el vídeo està malament: anul·la la carta</button></div>`;
 }
 function endView(){
   return `<div class="card answer stack"><h1>${esc(S.result)}</h1><div><button class="solid" data-a="again">Juga una altra partida</button></div></div>
@@ -458,6 +474,8 @@ function endView(){
 
 /* ---------- Accions ---------- */
 function reset(){ stopTimers(); if (ytReady) yt.stopVideo(); S = null; cued = null; notice(''); }
+/* La resposta surt a dalt: s'hi puja perquè no quedi fora de la pantalla */
+const toTop = id => $(id).scrollIntoView({block:'start', behavior:calm ? 'auto' : 'smooth'});
 const actions = {
   rules:() => $('rules').showModal(),
   closeRules:() => $('rules').close(),
@@ -487,9 +505,9 @@ const actions = {
   },
   steal:v => { S.stealing = +v; render(); },
   undo:() => { Object.assign(S, {phase:'place', slot:null, steals:[], stealing:null}); render(); },
-  reveal:() => { S.phase = 'reveal'; S.stealing = null; clearTimeout(clipTimer); render(); },
+  reveal:() => { S.phase = 'reveal'; S.stealing = null; clearTimeout(clipTimer); render(); toTop('answer'); },
   named:(v,el) => { S.named[+v] = el.dataset.x === '1'; render(); },
-  continue:() => { notice(''); apply(); render(); },
+  continue:() => { notice(''); apply(); render(); toTop('top'); },
   void:() => { Object.assign(S, {phase:'place', slot:null, steals:[], stealing:null, named:{}}); notice('Carta anul·lada. Ningú perd res.', 'ok'); draw(); render(); }
 };
 document.addEventListener('click', e => {
