@@ -475,7 +475,10 @@ function turnView(){
       </div>`}
       <div class="actions"><button class="go" data-a="reveal">Revela l'any</button><button class="go-soft" data-a="undo">Canvia el lloc</button></div>`;
   }
-  return `<div><h2>Torn de ${esc(p.name)}</h2><p class="muted">${S.phase === 'place' ? 'On va aquesta cançó? Toca un +.' : 'Lloc triat.'}</p></div>
+  const name = coop() ? 'Equip' : esc(p.name), canSteal = !coop() && S.players.some((r,i) => i !== S.turn && r.tokens > 0 && !S.steals.some(s => s.p === i));
+  const [title, sub] = S.phase === 'place' ? [`${name}, on va aquesta cançó?`, 'Selecciona un «+» de la línia del temps.']
+    : [`${name}, lloc triat!`, canSteal ? "Algú la vol robar? Si no, reveleu l'any." : "Ja podeu revelar l'any."];
+  return `<div><h2>${title}</h2><p class="muted">${sub}</p></div>
     ${timeline(p.line, slots)}${bottom}`;
 }
 function ask(i){
