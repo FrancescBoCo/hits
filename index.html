@@ -73,6 +73,10 @@ label.field{display:flex;flex-direction:column;gap:var(--space-1);font-size:var(
 .bigplay{flex:none;width:56px;height:56px;padding:0;border-radius:50%;background:#da121a;color:#fff;font-size:var(--font-size-6);font-weight:700}
 .bigplay:hover{background:#b90f16}
 .bigplay:focus-visible{outline-color:var(--gray-12)}
+.ctrl{flex:none;display:flex;align-items:center;justify-content:center;gap:var(--space-3)}
+.again{width:44px;height:44px;padding:0;border-radius:50%;background:#fff;color:#da121a}
+.again:hover{background:var(--red-3)}
+.again:focus-visible{outline-color:var(--gray-12)}
 .waves{display:flex;align-items:center;justify-content:space-between;width:100%;flex:1;min-height:0}
 .waves i{width:1.2%;height:100%;background:#da121a;border-radius:99px;transform:scaleY(.12);will-change:transform}
 .timeline{display:flex;gap:var(--space-2);align-items:stretch;overflow-x:auto;padding:var(--space-2) 2px var(--space-3)}
@@ -120,8 +124,8 @@ header button{white-space:nowrap}
   <div id="top"></div>
   <!-- El reproductor es queda fora de la zona que es redibuixa perquè la música no s'aturi -->
   <section class="card stack" id="music" hidden>
-    <div class="player-box" id="box"><div id="yt"></div><div class="cover" id="cover"><div class="waves" id="waves" aria-hidden="true"></div><button class="bigplay" data-a="play" id="bigPlay" aria-label="Escolta la cançó"></button></div></div>
-    <div class="row" style="justify-content:center"><button class="solid" data-a="play" id="play">Escolta la cançó</button><button class="outline" data-a="restart" id="restart">Des del principi</button></div>
+    <div class="player-box" id="box"><div id="yt"></div><div class="cover" id="cover"><div class="waves" id="waves" aria-hidden="true"></div><div class="ctrl"><button class="bigplay" data-a="play" id="bigPlay" aria-label="Escolta la cançó"></button><button class="again" data-a="restart" aria-label="Torna a començar la cançó" title="Des del principi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 3.5v5h5"/></svg></button></div></div></div>
+    <div class="row" id="videoCtrl" style="justify-content:center" hidden><button class="solid" data-a="play" id="play">Escolta la cançó</button><button class="outline" data-a="restart" id="restart">Des del principi</button></div>
     <div class="stack" id="micBox" style="gap:var(--space-1);text-align:center"><div><button class="ghost" data-a="mic" id="mic" aria-pressed="false">Ones amb el micròfon</button></div><p class="muted" id="micHelp" hidden>Les ones segueixen el que sent el micròfon. No es grava ni s'envia res.</p></div>
   </section>
   <div id="view" class="stack" aria-live="polite"></div>
@@ -383,6 +387,7 @@ function render(){
   $('quit').hidden = !S;
   $('music').hidden = !S || S.phase === 'end';
   if ($('music').hidden) micOff();
+  $('videoCtrl').hidden = !S || S.phase !== 'reveal';
   $('micBox').hidden = !navigator.mediaDevices || (S && S.phase === 'reveal');
   $('top').innerHTML = S ? scoreboard() : '';
   if (!S) { $('view').innerHTML = setupView(); return; }
