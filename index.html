@@ -96,12 +96,10 @@ label.field{display:flex;flex-direction:column;gap:var(--space-1);font-size:var(
 .slot.taken:disabled{opacity:1;cursor:default}
 .answer{text-align:center}
 .answer .year{font-size:var(--font-size-9);font-weight:700;line-height:1.1;color:var(--accent-11)}
-.result{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4)}
-.result .year{font-size:44px;font-weight:700;line-height:1;color:var(--accent-11);font-variant-numeric:tabular-nums}
-.result h2{font-size:var(--font-size-5);overflow-wrap:anywhere}
-.tag{display:inline-block;margin-top:var(--space-2);padding:2px var(--space-3);border-radius:99px;font-size:var(--font-size-2);font-weight:700;color:#fff}
-.tag.ok{background:var(--green-11)}
-.tag.ko{background:var(--red-11)}
+.result{border-width:3px}
+.result.ok{border-color:var(--green-9)}
+.result.ko{border-color:var(--red-11)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .prize{display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--font-size-2)}
 #videoCtrl .again{border:1px solid var(--gray-6)}
 #answer,#top{scroll-margin-top:var(--space-3)}
@@ -445,7 +443,7 @@ function turnView(){
 const youHave = i => coop() ? 'Equip, heu' : `${esc(S.players[i].name)}, has`;
 function answerView(){
   const [artist, song, year] = C[S.current], ok = outcome().placed;
-  return `<div class="card result"><div class="year">${year}</div><div><h2>${esc(song)}</h2><p>${esc(artist)}</p><span class="tag ${ok ? 'ok' : 'ko'}">${youHave(S.turn)} ${ok ? 'encertat!' : "fallat l'any"}</span></div></div>`;
+  return `<div class="card answer result ${ok ? 'ok' : 'ko'}"><div class="year">${year}</div><h2>${esc(song)}</h2><p>${esc(artist)}</p><p class="sr">${youHave(S.turn)} ${ok ? 'encertat!' : "fallat l'any"}</p></div>`;
 }
 function ask(i){
   const p = S.players[i], what = p.level === 'expert' ? "el nom, l'artista i l'any exacte" : "el nom i l'artista";
