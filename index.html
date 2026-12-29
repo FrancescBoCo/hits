@@ -63,8 +63,17 @@ label.field{display:flex;flex-direction:column;gap:var(--space-1);font-size:var(
 .check input{width:18px;height:18px;accent-color:var(--accent-9)}
 .badge{display:inline-flex;align-items:center;gap:var(--space-1);padding:2px var(--space-2);border-radius:var(--radius-3);background:var(--accent-3);color:var(--accent-11);font-size:var(--font-size-1);font-weight:600}
 .badge.amber{background:var(--amber-3);color:var(--amber-11)}
-.players{display:grid;gap:var(--space-2);grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
-.pl{background:var(--color-panel-solid);border:1px solid var(--gray-6);border-radius:var(--radius-4);padding:var(--space-3)}
+.players{display:grid;gap:var(--space-2);grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
+.pl{background:var(--color-panel-solid);border:1px solid var(--gray-6);border-radius:var(--radius-4);padding:var(--space-2) var(--space-3);min-width:0}
+.pl-top,.pl-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.pl-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-bar{font-size:var(--font-size-1);line-height:18px;color:var(--gray-11);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:6px;border-radius:99px;background:var(--gray-4);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--accent-9)}
+.coins{flex:none;display:inline-flex}
+.coin{width:16px;height:16px;border-radius:50%;background:#fcdd09;border:2px solid #d9a400;box-shadow:0 0 0 1px #fff}
+.coin + .coin{margin-left:-3px}
+.pl button{min-height:36px;width:100%;margin-top:var(--space-1);padding:0 var(--space-1);font-size:var(--font-size-1)}
 .pl.active{border-color:var(--accent-9);box-shadow:0 0 0 1px var(--accent-9)}
 .player-box{position:relative;width:100%;max-width:420px;aspect-ratio:16/9;margin:0 auto;border-radius:var(--radius-5);overflow:hidden;background:var(--accent-12)}
 .player-box iframe{width:100%;height:100%;border:0}
@@ -427,12 +436,14 @@ function setupView(){
   </section>
   <div><button class="solid" data-a="start">Comença la partida</button></div>`;
 }
+/* Les fitxes es veuen com a monedes */
+const coins = n => `<span class="coins" role="img" aria-label="${n} ${n === 1 ? 'fitxa' : 'fitxes'}">${'<i class="coin"></i>'.repeat(n)}</span>`;
 function scoreboard(){
   return `<div class="players">${S.players.map((p,i) => `
     <div class="pl ${i === S.turn && S.phase !== 'end' ? 'active' : ''}">
-      <div class="row between"><b>${esc(p.name)}</b>${coop() ? '' : `<span class="badge">${LEVELS[p.level][0]}</span>`}</div>
-      <p class="muted">${p.line.length}/${S.goal} cartes · <span class="badge amber">${p.tokens} ${p.tokens === 1 ? 'fitxa' : 'fitxes'}</span></p>
-      ${S.phase === 'place' && p.tokens >= (coop() ? 4 : 3) ? `<button class="ghost" data-a="buy" data-v="${i}">3 fitxes per 1 carta</button>` : ''}
+      <div class="pl-top"><b>${esc(p.name)}</b>${coins(p.tokens)}</div>
+      <div class="pl-bar"><span class="bar" aria-hidden="true"><i style="width:${Math.min(p.line.length / S.goal, 1) * 100}%"></i></span><span aria-label="${p.line.length} de ${S.goal} cartes">${p.line.length}/${S.goal}</span>${coop() || p.level === 'original' ? '' : `<span class="badge">${LEVELS[p.level][0]}</span>`}</div>
+      ${S.phase === 'place' && p.tokens >= (coop() ? 4 : 3) ? `<button class="soft" data-a="buy" data-v="${i}" aria-label="Canvia 3 fitxes per 1 carta">${coins(3)} per 1 carta</button>` : ''}
     </div>`).join('')}</div>`;
 }
 const cardHTML = id => `<div class="tc"><b>${C[id][2]}</b>${esc(C[id][1])}<br><span class="muted">${esc(C[id][0])}</span></div>`;
