@@ -481,7 +481,12 @@ const actions = {
   closeRules:() => $('rules').close(),
   quit:() => { if (S.phase === 'end' || confirm('Voleu deixar aquesta partida?')) { reset(); forget(); render(); } },
   again:() => { reset(); forget(); render(); },
-  resume:() => { S = load(); notice(''); render(); },
+  resume:() => {
+    S = load();
+    /* Si s'ha corregit l'any d'una cançó, es reordenen les línies desades */
+    S.players.forEach(p => p.line.sort((a,b) => C[a][2]-C[b][2]));
+    notice(''); render();
+  },
   mode:v => { setup.mode = v; render(); },
   add:() => { setup.players.push({n:'',l:'original'}); render(); },
   del:v => { setup.players.splice(+v,1); render(); },
