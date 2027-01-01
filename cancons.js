@@ -325,7 +325,7 @@ window.CANCONS = [
 ["Oques Grasses", "Petar-ho", 2021, "Nh-Socoh4zI"],
 ["Oques Grasses", "La gent que estimo", 2021, "yGO3UPPuVKs"],
 ["Oques Grasses", "Elefants", 2021, "ksLd3Tm_uLs"],
-["dani6ix, IZZKID i The Tyets", "Sushi poke", 2021, "U-eBn_W4qmU"],
+["dani6ix, IZZKID i The Tyets", "Sushi poke", 2024, "U-eBn_W4qmU"],
 ["Triquell", "Jugular", 2021, "HekwACr4CHc"],
 ["Doctor Prats", "Seguirem ballant", 2022, "yL3cD-HKDkM"],
 ["Figa Flawas", "Que no s'acabi", 2022, "g21fcoUkag0"],
