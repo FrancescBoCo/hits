@@ -57,7 +57,6 @@ window.CANCONS = [
 ["La Trinca", "Mort de gana", 1973, "Skgo-TBWMlA"],
 ["Lluís Llach", "La gallineta", 1972, "3BGgNE0hc8Q"],
 ["Ovidi Montllor", "Perquè vull", 1972, "2gml0q9cxso"],
-["Toti Soler", "Em dius que el nostre amor", 1972, "rd55dcyjCSY"],
 ["Joan Baptista Humet", "Gemma", 1973, "eG5vPhoOF3k"],
 ["Joan Manuel Serrat", "Pare", 1973, "HZgTQkWublc"],
 ["Joan Manuel Serrat", "Per al meu amic", 1973, "nBkini2HdHQ"],
